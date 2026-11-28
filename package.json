@@ -41,6 +41,9 @@
     "@babel/plugin-transform-runtime": "^7.29.0",
     "filelist": {
       "brace-expansion": "^5.0.8"
+    },
+    "workbox-build": {
+      "glob": "^14.0.6"
     }
   },
   "devDependencies": {

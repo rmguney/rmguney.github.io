@@ -1,20 +1,15 @@
-# dependencies
 /node_modules
 
-# build
 /build
 /dist
 
-# report
 /.audit
 npm-debug.log*
 *.tsbuildinfo
 
-# env
 *.local*
 tmp/
 
-# build time gen
 /public/repos.json
 /public/readmes/
 /public/data-manifest.json

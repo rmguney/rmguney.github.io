@@ -1,6 +1,8 @@
 ﻿import React from 'react';
 import { LanguageUtils } from '../../utils/languageUtils';
 
+const MAX_CARD_LANGUAGES = 3;
+
 interface BadgesProps {
     languages: Record<string, number>;
     hasWebsite: boolean;
@@ -36,24 +38,35 @@ const Badges: React.FC<BadgesProps> = ({ languages, hasWebsite, isPortfolio }) =
     ) : null;
 
     let languageBadges = null;
+    let moreBadge = null;
     if (languages && Object.keys(languages).length > 0) {
         const totalBytes = Object.values(languages).reduce((sum, bytes) => sum + bytes, 0);
 
-        const sortedLanguages = Object.entries(languages)
+        const allLanguages = Object.entries(languages)
+            .filter(([, bytes]) => bytes > 0)
             .sort(([, bytesA], [, bytesB]) => bytesB - bytesA)
-            .map(([lang, bytes]) => ({
-                lang,
-                bytes,
-                percentage: Math.round((bytes / totalBytes) * 100)
-            }))
-            .filter(({ percentage }) => percentage > 0);
+            .map(([lang, bytes]) => {
+                const percentage = Math.round((bytes / totalBytes) * 100);
+                return { lang, label: percentage > 0 ? `${percentage}%` : '<1%' };
+            });
 
-        const displayLanguages = sortedLanguages.slice(0, 3);
+        const displayLanguages = allLanguages.slice(0, MAX_CARD_LANGUAGES);
+        const remainingCount = allLanguages.length - displayLanguages.length;
+
+        if (remainingCount > 0) {
+            moreBadge = (
+                <div className="w-full flex justify-center">
+                    <div className="text-[10px] px-0.5 py-0 inline-flex items-center justify-center text-white/30">
+                        <span className="text-white/30">+{remainingCount} more</span>
+                    </div>
+                </div>
+            );
+        }
 
         if (displayLanguages.length > 0) {
             languageBadges = (
                 <div className="w-full flex flex-wrap justify-center gap-[1px] mb-0.5">
-                    {displayLanguages.map(({ lang, percentage }) => {
+                    {displayLanguages.map(({ lang, label }) => {
                         const color = LanguageUtils.getColor(lang);
                         return (
                             <div
@@ -65,36 +78,10 @@ const Badges: React.FC<BadgesProps> = ({ languages, hasWebsite, isPortfolio }) =
                                     style={{ backgroundColor: color }}
                                 ></span>
                                 <span>{lang}</span>
-                                <span className="ml-[2px] text-white/30">{percentage}%</span>
+                                <span className="ml-[2px] text-white/30">{label}</span>
                             </div>
                         );
                     })}
-                </div>
-            );
-        }
-    }
-
-    let moreBadge = null;
-    if (languages && Object.keys(languages).length > 3) {
-        const totalBytes = Object.values(languages).reduce((sum, bytes) => sum + bytes, 0);
-        const validLanguages = Object.entries(languages)
-            .map(([lang, bytes]) => ({
-                lang,
-                percentage: Math.round((bytes / totalBytes) * 100)
-            }))
-            .filter(({ percentage }) => percentage > 0);
-
-        const remainingCount = validLanguages.length - 3;
-
-        if (remainingCount > 0) {
-            moreBadge = (
-                <div className="w-full flex justify-center">
-                    <div
-                        key="more"
-                        className="text-[10px] px-0.5 py-0 inline-flex items-center justify-center text-white/30"
-                    >
-                        <span className="text-white/30">+{remainingCount} more</span>
-                    </div>
                 </div>
             );
         }

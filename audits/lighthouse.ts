@@ -36,9 +36,8 @@ const BACKEND_LAUNCH: Record<LighthouseBackend, { flags: string[]; headed: boole
     webgl2: { flags: ['--disable-features=WebGPU,WebGPUService'], headed: false },
 };
 
-// Probes the adapter inside the very Chrome that Lighthouse will measure, over CDP.
-// Launching a separate browser here used to leave the machine busy exactly as the first
-// measurement began, and left the measuring Chrome cold; navigating the page here warms it.
+// Probes inside the Chrome that Lighthouse measures: a separate browser would still be
+// busy when measurement starts, and navigating here warms the measuring one.
 async function backendIsActive(port: number, url: string): Promise<boolean> {
     const browser = await chromium.connectOverCDP('http://localhost:' + port);
     try {
